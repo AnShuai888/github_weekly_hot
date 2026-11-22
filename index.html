@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>GitHub 周榜归档</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:oklch(0.988 0.004 82);
+    --ink:oklch(0.235 0.016 68); --muted:oklch(0.505 0.012 68); --faint:oklch(0.665 0.010 68);
+    --line:oklch(0.89 0 0); --line-soft:oklch(0.93 0 0);
+    --accent:oklch(0.615 0.168 47); --accent-lo:oklch(0.945 0.035 47);
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --ease:cubic-bezier(0.16,1,0.3,1); --pad:clamp(1.15rem,4vw,3.25rem);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:clamp(.9rem,.86rem + .2vw,1rem);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad) 5rem}
+  a{color:inherit;text-decoration:none}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
+
+  .mast{padding:clamp(2.5rem,6vw,4.5rem) 0 1.75rem;border-bottom:1px solid var(--line)}
+  .kicker{display:flex;align-items:center;gap:.65rem;margin-bottom:1.35rem;
+    font:600 .7rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-lo)}
+  .mast h1{margin:0;font-weight:750;letter-spacing:-.045em;line-height:.98;font-size:clamp(2.6rem,7.5vw,5.6rem)}
+  .mast h1 .slash{color:var(--accent);font-weight:400}
+  .mast h1 .sub{display:block;color:var(--muted);font-weight:550;letter-spacing:-.035em}
+  .mast-meta{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1.9rem;font-size:.82rem;color:var(--muted)}
+  .mast-meta b{color:var(--ink);font-weight:650}
+
+  .latest{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.5rem;align-items:center;
+    margin:2.5rem 0 3rem;padding:clamp(1.5rem,3vw,2.25rem);
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:2px;
+    background:linear-gradient(100deg,var(--accent-lo),var(--bg) 70%);
+  }
+  .latest .tag{font:600 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .latest h2{margin:.7rem 0 .35rem;font-weight:700;letter-spacing:-.03em;font-size:clamp(1.6rem,4vw,2.6rem)}
+  .latest .meta{font-size:.82rem;color:var(--muted)}
+  .cta{
+    display:inline-flex;align-items:center;gap:.6rem;padding:.7rem 1.1rem;
+    border:1px solid var(--accent);border-radius:2px;color:var(--accent);
+    font:600 .82rem var(--sans);white-space:nowrap;
+    transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease);
+  }
+  .cta svg{width:14px;height:14px;flex:none;transition:transform .25s var(--ease)}
+  .cta:hover{background:var(--accent);color:#fff;transform:translateY(-2px)}
+  .cta:hover svg{transform:translate(2px,-2px)}
+
+  .sec-label{display:flex;align-items:baseline;gap:.75rem;margin:0 0 1.35rem;font-size:.9rem;font-weight:650}
+  .sec-label .idx{font:500 .7rem var(--mono);color:var(--accent)}
+  .sec-label .hint{font-size:.72rem;font-weight:400;color:var(--faint)}
+
+  .list{border-top:1px solid var(--line)}
+  .row{
+    display:grid;grid-template-columns:3.2rem minmax(0,1.3fr) repeat(3,minmax(0,.7fr)) auto;
+    gap:clamp(.5rem,2vw,1.4rem);align-items:center;
+    padding:1.15rem 0;border-bottom:1px solid var(--line-soft);
+    transition:background .3s var(--ease),padding .3s var(--ease);
+  }
+  .row:hover{background:linear-gradient(90deg,var(--accent-lo),transparent 65%);padding-left:.5rem;padding-right:.5rem}
+  .row .no{font:500 .85rem var(--mono);color:var(--faint)}
+  .row .date{font-weight:650;letter-spacing:-.01em}
+  .row .date a{background-image:linear-gradient(var(--accent),var(--accent));background-size:0% 1px;
+    background-position:0 100%;background-repeat:no-repeat;transition:background-size .3s var(--ease)}
+  .row .date a:hover{background-size:100% 1px;color:var(--accent)}
+  .row .cell{font:500 .84rem var(--mono);color:var(--muted)}
+  .row .cell.hot{color:var(--accent);font-weight:650}
+  .row .arrow{color:var(--faint);font:600 .9rem var(--mono);text-align:right;transition:color .25s var(--ease),transform .25s var(--ease)}
+  .row:hover .arrow{color:var(--accent);transform:translateX(3px)}
+
+  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem;margin-top:3rem;
+    padding-top:1.4rem;border-top:1px solid var(--line);font-size:.74rem;color:var(--faint)}
+  .foot a{border-bottom:1px solid var(--line);transition:border-color .2s}
+  .foot a:hover{border-color:var(--accent);color:var(--ink)}
+
+  @media(max-width:760px){
+    .latest{grid-template-columns:1fr;gap:1.25rem}
+    .row{grid-template-columns:2.3rem minmax(0,1fr) auto;gap:.35rem .8rem}
+    .row .cell{grid-column:2;display:inline}
+    .row .cell:nth-of-type(n+3){display:none}
+    .row .arrow{grid-column:3;grid-row:1}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker"><span class="dot"></span>Open source pulse / archive</div>
+    <h1>GitHub<span class="slash"> / </span>Weekly<span class="sub">周榜归档</span></h1>
+    <div class="mast-meta">
+      <span>已收录 <b>1</b> 期</span>
+      <span>最近更新 <b>2026-11-22</b></span>
+      <span>数据源 <b>GitHub Trending · weekly</b></span>
+    </div>
+  </header>
+
+    <section class="latest">
+    <div>
+      <div class="tag">Latest issue / 最新一期</div>
+      <h2>2026-11-22</h2>
+      <div class="meta">13 个项目 · 5 种语言 · 本周涨星合计 45,527</div>
+    </div>
+    <a class="cta" href="weekly/20261122/github-trending-weekly-2026-11-22-page.html">查看最新榜单 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a>
+  </section>
+
+  <h2 class="sec-label"><span class="idx">01</span>往期榜单<span class="hint">按日期倒序</span></h2>
+  <div class="list">
+      <article class="row">
+      <div class="no">01</div>
+      <div class="date"><a href="weekly/20261122/github-trending-weekly-2026-11-22-page.html">2026-11-22</a></div>
+      <div class="cell">13 项目</div>
+      <div class="cell">5 语言</div>
+      <div class="cell hot">+45,527</div>
+      <div class="arrow">↗</div>
+    </article>
+  </div>
+
+  <footer class="foot">
+    <span>数据取自 GitHub 官方 Trending 周榜，为检索时刻快照，实时数据可能变动。</span>
+    <a href="https://github.com/trending?since=weekly" target="_blank" rel="noopener noreferrer">查看原始榜单 ↗</a>
+  </footer>
+</div>
+</body>
+</html>
