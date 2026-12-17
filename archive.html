@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>GitHub 热点 · 历史归档</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:oklch(0.988 0.004 82);
+    --ink:oklch(0.235 0.016 68); --muted:oklch(0.505 0.012 68); --faint:oklch(0.665 0.010 68);
+    --line:oklch(0.89 0 0); --line-soft:oklch(0.93 0 0);
+    --accent:oklch(0.615 0.168 47); --accent-lo:oklch(0.945 0.035 47);
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --ease:cubic-bezier(0.16,1,0.3,1); --pad:clamp(1.15rem,4vw,3.25rem);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:clamp(.9rem,.86rem + .2vw,1rem);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 var(--pad) 5rem}
+  a{color:inherit;text-decoration:none}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
+
+  .mast{padding:clamp(2.5rem,6vw,4.5rem) 0 1.75rem;border-bottom:1px solid var(--line)}
+  .mast-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.9rem 1.5rem}
+  .kicker{display:flex;align-items:center;gap:.65rem;
+    font:600 .7rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-lo)}
+  .view-tabs{display:inline-flex;gap:.3rem;padding:.28rem;
+    border:1px solid var(--line);border-radius:3px;background:var(--bg)}
+  .view-tabs button,.view-tabs a{border:0;background:transparent;cursor:pointer;
+    display:inline-flex;align-items:center;gap:.35rem;
+    padding:.45rem 1.15rem;border-radius:2px;color:var(--muted);
+    font:600 .8rem var(--sans);letter-spacing:.01em;
+    transition:background .25s var(--ease),color .25s var(--ease)}
+  .view-tabs a:hover{color:var(--ink);background:var(--surface)}
+  .view-tabs a[aria-current="page"]{background:var(--accent-lo);color:var(--ink);box-shadow:inset 0 0 0 1px oklch(0.86 0.06 47)}
+  .view-tabs a svg{width:12px;height:12px;flex:none}
+  .mast h1{margin:1.35rem 0 0;font-weight:750;letter-spacing:-.045em;line-height:.98;font-size:clamp(2.4rem,7vw,4.8rem)}
+  .mast h1 .slash{color:var(--accent);font-weight:400}
+  .mast h1 .sub{display:block;color:var(--muted);font-weight:550;letter-spacing:-.035em;font-size:.55em;margin-top:.4rem}
+  .mast-meta{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1.9rem;font-size:.82rem;color:var(--muted)}
+  .mast-meta b{color:var(--ink);font-weight:650}
+  .tools{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;
+    margin:2.25rem 0 1rem}
+  .filters{display:inline-flex;gap:.3rem;padding:.28rem;border:1px solid var(--line);border-radius:3px;background:var(--bg)}
+  .filters button{border:0;background:transparent;cursor:pointer;padding:.42rem 1.1rem;border-radius:2px;
+    color:var(--muted);font:600 .8rem var(--sans);transition:background .25s var(--ease),color .25s var(--ease)}
+  .filters button:hover{color:var(--ink);background:var(--surface)}
+  .filters button[aria-pressed="true"]{background:var(--accent-lo);color:var(--ink);box-shadow:inset 0 0 0 1px oklch(0.86 0.06 47)}
+  .search{display:flex;align-items:center;gap:.5rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:3px;
+    background:var(--bg);min-width:min(280px,100%)}
+  .search svg{width:14px;height:14px;color:var(--faint);flex:none}
+  .search input{border:0;outline:0;background:transparent;font:500 .84rem var(--sans);color:var(--ink);width:100%}
+  .search input::placeholder{color:var(--faint)}
+
+  .summary{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding:1rem 0;color:var(--faint);font-size:.78rem;
+    border-bottom:1px solid var(--line-soft)}
+  .summary b{color:var(--accent);font-family:var(--mono)}
+
+  .section{margin-top:2.75rem}
+  .section .head{display:flex;align-items:baseline;gap:.75rem;margin-bottom:1rem}
+  .section .head .idx{font:500 .7rem var(--mono);color:var(--accent)}
+  .section .head h2{font-size:1.05rem;font-weight:650;margin:0}
+  .section .head .cnt{font:500 .74rem var(--mono);color:var(--faint)}
+
+  .group{margin-bottom:2rem}
+  .group .label{display:flex;align-items:center;gap:.6rem;margin:.5rem 0 .75rem;
+    font:550 .78rem var(--mono);color:var(--muted)}
+  .group .label::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+  .list{border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:4.5rem minmax(0,1.3fr) repeat(3,minmax(0,.7fr)) auto;
+    gap:clamp(.5rem,2vw,1.3rem);align-items:center;padding:1rem 0;
+    border-bottom:1px solid var(--line-soft);transition:background .3s var(--ease),padding .3s var(--ease)}
+  .row:hover{background:linear-gradient(90deg,var(--accent-lo),transparent 65%);padding-left:.5rem;padding-right:.5rem}
+  .row .date{font:600 .86rem var(--mono)}
+  .row .date a{background-image:linear-gradient(var(--accent),var(--accent));background-size:0% 1px;
+    background-position:0 100%;background-repeat:no-repeat;transition:background-size .3s var(--ease)}
+  .row .date a:hover{background-size:100% 1px;color:var(--accent)}
+  .row .top{font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .top em{font-style:normal;color:var(--faint);font-weight:450}
+  .row .cell{font:500 .82rem var(--mono);color:var(--muted)}
+  .row .cell.hot{color:var(--accent);font-weight:650}
+  .row .arrow{color:var(--faint);font:600 .9rem var(--mono);text-align:right;transition:color .25s var(--ease),transform .25s var(--ease)}
+  .row:hover .arrow{color:var(--accent);transform:translateX(3px)}
+  .row.hidden{display:none}
+  .group.hidden,.section.hidden{display:none}
+  .empty{padding:2rem 0;color:var(--faint);font-size:.86rem;text-align:center}
+
+  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem;margin-top:3.5rem;
+    padding-top:1.4rem;border-top:1px solid var(--line);font-size:.74rem;color:var(--faint)}
+  .foot a{border-bottom:1px solid var(--line);transition:border-color .2s}
+  .foot a:hover{border-color:var(--accent);color:var(--ink)}
+
+  @media(max-width:760px){
+    .row{grid-template-columns:4rem minmax(0,1fr) auto;gap:.35rem .8rem}
+    .row .cell{display:none}
+    .row .cell.hot{display:inline;grid-column:2}
+    .row .arrow{grid-column:3;grid-row:1}
+    .tools{flex-direction:column;align-items:stretch}
+    .search{min-width:0}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="mast-top">
+      <div class="kicker"><span class="dot"></span>Open source pulse / archive</div>
+      <nav class="view-tabs" aria-label="榜单导航">
+        <a href="index.html#daily">日榜</a>
+        <a href="index.html#weekly">周榜</a>
+        <a href="archive.html" aria-current="page">历史归档</a>
+      </nav>
+    </div>
+    <h1>GitHub<span class="slash"> / </span>Archive<span class="sub">历史归档 · 所有期数</span></h1>
+    <div class="mast-meta">
+      <span>日榜 <b>1</b> 期</span>
+      <span>周榜 <b>5</b> 期</span>
+      <span>时间跨度 <b>2026-11-15 ~ 2026-12-17</b></span>
+    </div>
+  </header>
+
+  <div class="tools">
+    <div class="filters" role="group" aria-label="榜单类型筛选">
+      <button data-filter="all" aria-pressed="true">全部</button>
+      <button data-filter="daily" aria-pressed="false">日榜</button>
+      <button data-filter="weekly" aria-pressed="false">周榜</button>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+      <input type="search" id="q" placeholder="搜索日期或项目名，如 2026-12 或 openai" autocomplete="off">
+    </label>
+  </div>
+  <div class="summary">显示 <b id="shown">0</b> / 6 期</div>
+  <div id="content"><section class="section" data-type="daily">
+<div class="head"><span class="idx">01</span><h2>每日热点</h2><span class="cnt">1 期</span></div>
+<div class="group"><div class="label">2026 年 12 月</div><div class="list">
+<article class="row" data-search="2026-12-17 openai/plugins mattpocock/skills shanraisshan/claude-code-best-practice google-gemini/gemini-skills danieldaeschle/rusty-teams gofiber/fiber commaai/openpilot aquasecurity/trivy zaneris/passenger bittersecurity/decepticon obra/superpowers">
+      <div class="date"><a href="daily/2026/12/17/index.html">2026-12-17</a></div>
+      <div class="top"><em>BitterSecurity/</em>Decepticon</div>
+      <div class="cell">11 项目</div>
+      <div class="cell">7 语言</div>
+      <div class="cell hot">+8,269</div>
+      <div class="arrow">↗</div>
+    </article>
+</div></div>
+</section><section class="section" data-type="weekly">
+<div class="head"><span class="idx">02</span><h2>每周榜单</h2><span class="cnt">5 期</span></div>
+<div class="group"><div class="label">2026 年 12 月</div><div class="list">
+<article class="row" data-search="2026-12-13 magnitudedev/magnitude rindig/icm-architect langbot-app/langbot mksglu/context-mode jesdga95/basalt bittersecurity/decepticon thesysdev/openui niko1221/strata koala73/worldmonitor stablyai/orca andrewyng/openworker purpledoubled/locally-uncensored infisical/infisical unslothai/unsloth jackwener/opencli voltagent/awesome-design-md hindsightai/hindsight jundot/omlx tt-a1i/archify">
+      <div class="date"><a href="weekly/2026/W50/index.html">2026-12-13</a></div>
+      <div class="top"><em>stablyai/</em>orca</div>
+      <div class="cell">19 项目</div>
+      <div class="cell">6 语言</div>
+      <div class="cell hot">+97,307</div>
+      <div class="arrow">↗</div>
+    </article>
+<article class="row" data-search="2026-12-06 anthropics/formal-math voltagent/awesome-design-md p-e-w/heretic mvanhorn/last30days-skill zhouxiaoka/autoclip stablyai/orca thesysdev/openui elementalsouls/claude-bughunter kunkundi/crossdesk cathrynlavery/diagram-design obra/superpowers yc-software/qm cursor/plugins bitcoin/bitcoin google-labs-code/stitch-skills">
+      <div class="date"><a href="weekly/2026/W49/index.html">2026-12-06</a></div>
+      <div class="top"><em>stablyai/</em>orca</div>
+      <div class="cell">15 项目</div>
+      <div class="cell">7 语言</div>
+      <div class="cell hot">+60,713</div>
+      <div class="arrow">↗</div>
+    </article>
+</div></div>
+<div class="group"><div class="label">2026 年 11 月</div><div class="list">
+<article class="row" data-search="2026-11-29 backnotprop/plannotator google-labs-code/stitch-skills googlechrome/modern-web-guidance-src n8n-io/nod alibaba/open-code-review mvanhorn/last30days-skill chromedevtools/chrome-devtools-mcp tradermonty/claude-trading-skills ag-ui-protocol/ag-ui meta/astryx pookjw/hermesenabler we-promise/sure obsidianmd/obsidian-skills dream-num/univer kajisho5/ffmpeg-skill">
+      <div class="date"><a href="weekly/2026/W48/index.html">2026-11-29</a></div>
+      <div class="top"><em>mvanhorn/</em>last30days-skill</div>
+      <div class="cell">15 项目</div>
+      <div class="cell">6 语言</div>
+      <div class="cell hot">+27,295</div>
+      <div class="arrow">↗</div>
+    </article>
+<article class="row" data-search="2026-11-22 backnotprop/plannotator google-labs-code/stitch-skills googlechrome/modern-web-guidance-src alibaba/open-code-review mvanhorn/last30days-skill chromedevtools/chrome-devtools-mcp tradermonty/claude-trading-skills ag-ui-protocol/ag-ui meta/astryx pookjw/hermesenabler we-promise/sure dream-num/univer kajisho5/ffmpeg-skill">
+      <div class="date"><a href="weekly/2026/W47/index.html">2026-11-22</a></div>
+      <div class="top"><em>dream-num/</em>univer</div>
+      <div class="cell">13 项目</div>
+      <div class="cell">5 语言</div>
+      <div class="cell hot">+45,527</div>
+      <div class="arrow">↗</div>
+    </article>
+<article class="row" data-search="2026-11-15 meta/astryx sherlock-project/sherlock anthropics/skills vercel-labs/agent-browser google/elephant-goldfish-model milind-soni/openmausbot zhulinsen/daily_stock_analysis google-deepmind/mujoco backnotprop/plannotator addyosmani/agent-skills anthropics/claude-quickstarts">
+      <div class="date"><a href="weekly/2026/W46/index.html">2026-11-15</a></div>
+      <div class="top"><em>meta/</em>astryx</div>
+      <div class="cell">11 项目</div>
+      <div class="cell">5 语言</div>
+      <div class="cell hot">+61,501</div>
+      <div class="arrow">↗</div>
+    </article>
+</div></div>
+</section></div>
+  <div class="empty" id="no-result" hidden>没有匹配的期数，换个关键词试试。</div>
+
+  <footer class="foot">
+    <span>数据取自 GitHub 官方 Trending 日榜与周榜，为检索时刻快照，实时数据可能变动。</span>
+    <a href="https://github.com/trending?since=daily" target="_blank" rel="noopener noreferrer">查看原始榜单 ↗</a>
+  </footer>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('en-US');
+let filter='all', q='';
+
+function apply(){
+  let shown=0;
+  $$('.section').forEach(sec=>{
+    const type=sec.dataset.type;
+    const typeOk = filter==='all' || filter===type;
+    sec.classList.toggle('hidden', !typeOk);
+    if(!typeOk) return;
+    $$('.group',sec).forEach(g=>{
+      let gShown=0;
+      $$('.row',g).forEach(row=>{
+        const hit = !q || row.dataset.search.includes(q);
+        row.classList.toggle('hidden', !hit);
+        if(hit){gShown++;shown++;}
+      });
+      g.classList.toggle('hidden', gShown===0);
+    });
+  });
+  $('#shown').textContent=shown;
+  $('#no-result').hidden = shown!==0;
+}
+
+$$('.filters button').forEach(b=>b.addEventListener('click',()=>{
+  filter=b.dataset.filter;
+  $$('.filters button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  apply();
+}));
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();apply();});
+apply();
+</script>
+</body>
+</html>

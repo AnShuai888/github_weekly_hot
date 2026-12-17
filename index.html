@@ -24,14 +24,27 @@
   .num{font-family:var(--mono);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
 
   .mast{padding:clamp(2.5rem,6vw,4.5rem) 0 1.75rem;border-bottom:1px solid var(--line)}
-  .kicker{display:flex;align-items:center;gap:.65rem;margin-bottom:1.35rem;
+  .mast-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.9rem 1.5rem}
+  .kicker{display:flex;align-items:center;gap:.65rem;
     font:600 .7rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
   .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-lo)}
-  .mast h1{margin:0;font-weight:750;letter-spacing:-.045em;line-height:.98;font-size:clamp(2.6rem,7.5vw,5.6rem)}
+  .mast h1{margin:1.35rem 0 0;font-weight:750;letter-spacing:-.045em;line-height:.98;font-size:clamp(2.6rem,7.5vw,5.6rem)}
   .mast h1 .slash{color:var(--accent);font-weight:400}
   .mast h1 .sub{display:block;color:var(--muted);font-weight:550;letter-spacing:-.035em}
   .mast-meta{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1.9rem;font-size:.82rem;color:var(--muted)}
   .mast-meta b{color:var(--ink);font-weight:650}
+
+  .view-tabs{display:inline-flex;gap:.3rem;padding:.28rem;
+    border:1px solid var(--line);border-radius:3px;background:var(--bg)}
+  .view-tabs button,.view-tabs a{border:0;background:transparent;cursor:pointer;
+    display:inline-flex;align-items:center;gap:.35rem;
+    padding:.45rem 1.15rem;border-radius:2px;color:var(--muted);
+    font:600 .8rem var(--sans);letter-spacing:.01em;
+    transition:background .25s var(--ease),color .25s var(--ease)}
+  .view-tabs button:hover,.view-tabs a:hover{color:var(--ink);background:var(--surface)}
+  .view-tabs button[aria-selected="true"]{background:var(--accent-lo);color:var(--ink);box-shadow:inset 0 0 0 1px oklch(0.86 0.06 47)}
+  .view-tabs a svg{width:12px;height:12px;flex:none}
+  .view-tabs a:hover svg{color:var(--accent)}
 
   .issue-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.75rem;margin:2.5rem 0 0}
   .issue-head .tag{font:600 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
@@ -118,21 +131,6 @@
   .jump:hover,.jump:focus-visible{color:var(--accent);border-color:var(--accent)}
   .row.hidden{display:none}
 
-  .archive{margin-top:clamp(3.5rem,8vw,6rem)}
-  .archive .list{border-top:1px solid var(--line)}
-  .arch-row{display:grid;grid-template-columns:3.2rem minmax(0,1.4fr) repeat(3,minmax(0,.7fr)) auto;
-    gap:clamp(.5rem,2vw,1.4rem);align-items:center;padding:1.05rem 0;
-    border-bottom:1px solid var(--line-soft);transition:background .3s var(--ease),padding .3s var(--ease)}
-  .arch-row:hover{background:linear-gradient(90deg,var(--accent-lo),transparent 65%);padding-left:.5rem;padding-right:.5rem}
-  .arch-row .no{font:500 .85rem var(--mono);color:var(--faint)}
-  .arch-row .date{font-weight:650;letter-spacing:-.01em}
-  .arch-row .date a{background-image:linear-gradient(var(--accent),var(--accent));background-size:0% 1px;
-    background-position:0 100%;background-repeat:no-repeat;transition:background-size .3s var(--ease)}
-  .arch-row .date a:hover{background-size:100% 1px;color:var(--accent)}
-  .arch-row .cell{font:500 .84rem var(--mono);color:var(--muted)}
-  .arch-row .cell.hot{color:var(--accent);font-weight:650}
-  .arch-row .arrow{color:var(--faint);font:600 .9rem var(--mono);text-align:right;transition:color .25s var(--ease),transform .25s var(--ease)}
-  .arch-row:hover .arrow{color:var(--accent);transform:translateX(3px)}
   .empty{padding:1.5rem 0;color:var(--faint);font-size:.86rem}
 
   .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem;margin-top:3.5rem;
@@ -152,10 +150,6 @@
     .stats{grid-template-columns:repeat(2,1fr)}
     .stat:nth-child(2){border-right:none}
     .stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line-soft)}
-    .arch-row{grid-template-columns:2.3rem minmax(0,1fr) auto;gap:.35rem .8rem}
-    .arch-row .cell{grid-column:2;display:inline}
-    .arch-row .cell:nth-of-type(n+3){display:none}
-    .arch-row .arrow{grid-column:3;grid-row:1}
   }
   @media(hover:none){.jump{opacity:1;transform:none;pointer-events:auto}}
   @media(prefers-reduced-motion:reduce){
@@ -167,7 +161,14 @@
 <body>
 <div class="wrap">
   <header class="mast">
-    <div class="kicker"><span class="dot"></span>Open source pulse / daily digest</div>
+    <div class="mast-top">
+      <div class="kicker"><span class="dot"></span>Open source pulse / daily digest</div>
+      <nav class="view-tabs" role="tablist" aria-label="榜单导航">
+        <button role="tab" data-view="daily" aria-selected="true">日榜</button>
+        <button role="tab" data-view="weekly" aria-selected="false">周榜</button>
+        <a href="archive.html" aria-label="历史归档（独立页面）">历史归档 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></a>
+      </nav>
+    </div>
     <h1>GitHub<span class="slash"> / </span>Hot<span class="sub">每日热点 · 趋势速览</span></h1>
     <div class="mast-meta">
       <span>日榜 <b>1</b> 期</span>
@@ -179,12 +180,12 @@
 
     <div class="issue-head">
     <div>
-      <div class="tag">Latest / 最新日榜</div>
-      <div class="date">2026-12-17</div>
+      <div class="tag">Latest / 最新<span id="view-label">日榜</span></div>
+      <div class="date" id="view-date">2026-12-17</div>
     </div>
-    <div class="stamp">11 个项目 · 7 种语言 · 涨星合计 8,269</div>
+    <div class="stamp" id="view-stamp">11 个项目 · 7 种语言 · 涨星合计 8,269</div>
   </div>
-  <section class="stats" aria-label="最新日榜概览">
+  <section class="stats" aria-label="最新榜单概览">
     <div class="stat"><div class="v num" id="s-repos">—</div><div class="l">入选项目</div></div>
     <div class="stat"><div class="v num" id="s-langs">—</div><div class="l">编程语言</div></div>
     <div class="stat"><div class="v num hot" id="s-gain">—</div><div class="l">涨星合计</div></div>
@@ -197,7 +198,7 @@
       <div class="legend" id="legend"></div>
     </div>
     <div>
-      <h2 class="sec-label"><span class="idx">02</span>涨星领跑<span class="hint">过去 24 小时新增</span></h2>
+      <h2 class="sec-label"><span class="idx">02</span>涨星领跑<span class="hint" id="top-hint">过去 24 小时新增</span></h2>
       <div class="top-list" id="top-list"></div>
     </div>
   </section>
@@ -208,67 +209,7 @@
     </div>
     <div class="count" id="count">—</div>
   </div>
-  <main class="list" id="list" aria-label="最新日榜项目"></main>
-
-  <section class="archive">
-    <h2 class="sec-label"><span class="idx">03</span>每日热点归档<span class="hint">按日期倒序 · 过去 24 小时快照</span></h2>
-    <div class="list">
-        <article class="arch-row">
-      <div class="no">01</div>
-      <div class="date"><a href="daily/2026/12/17/index.html">2026-12-17</a></div>
-      <div class="cell">11 项目</div>
-      <div class="cell">7 语言</div>
-      <div class="cell hot">+8,269</div>
-      <div class="arrow">↗</div>
-    </article>
-    </div>
-  </section>
-
-  <section class="archive">
-    <h2 class="sec-label"><span class="idx">04</span>每周榜单归档<span class="hint">按 ISO 周倒序</span></h2>
-    <div class="list">
-        <article class="arch-row">
-      <div class="no">01</div>
-      <div class="date"><a href="weekly/2026/W50/index.html">2026-12-13</a></div>
-      <div class="cell">19 项目</div>
-      <div class="cell">6 语言</div>
-      <div class="cell hot">+97,307</div>
-      <div class="arrow">↗</div>
-    </article>
-    <article class="arch-row">
-      <div class="no">02</div>
-      <div class="date"><a href="weekly/2026/W49/index.html">2026-12-06</a></div>
-      <div class="cell">15 项目</div>
-      <div class="cell">7 语言</div>
-      <div class="cell hot">+60,713</div>
-      <div class="arrow">↗</div>
-    </article>
-    <article class="arch-row">
-      <div class="no">03</div>
-      <div class="date"><a href="weekly/2026/W48/index.html">2026-11-29</a></div>
-      <div class="cell">15 项目</div>
-      <div class="cell">6 语言</div>
-      <div class="cell hot">+27,295</div>
-      <div class="arrow">↗</div>
-    </article>
-    <article class="arch-row">
-      <div class="no">04</div>
-      <div class="date"><a href="weekly/2026/W47/index.html">2026-11-22</a></div>
-      <div class="cell">13 项目</div>
-      <div class="cell">5 语言</div>
-      <div class="cell hot">+45,527</div>
-      <div class="arrow">↗</div>
-    </article>
-    <article class="arch-row">
-      <div class="no">05</div>
-      <div class="date"><a href="weekly/2026/W46/index.html">2026-11-15</a></div>
-      <div class="cell">11 项目</div>
-      <div class="cell">5 语言</div>
-      <div class="cell hot">+61,501</div>
-      <div class="arrow">↗</div>
-    </article>
-    </div>
-  </section>
+  <main class="list" id="list" aria-label="最新榜单项目"></main>
 
   <footer class="foot">
     <span>数据取自 GitHub 官方 Trending 日榜与周榜，为检索时刻快照，实时数据可能变动。</span>
@@ -277,13 +218,42 @@
 </div>
 
 <script>
-const LANG_COLORS = {"TypeScript": "oklch(0.62 0.13 252)", "Python": "oklch(0.70 0.13 78)", "Go": "oklch(0.68 0.11 218)", "Ruby": "oklch(0.60 0.15 22)", "Rust": "oklch(0.58 0.13 40)", "JavaScript": "oklch(0.72 0.14 95)", "Java": "oklch(0.64 0.12 35)", "C++": "oklch(0.60 0.14 305)", "Shell": "oklch(0.66 0.10 150)", "C#": "oklch(0.62 0.12 200)", "HTML": "oklch(0.64 0.12 330)"};
+const LANG_COLORS = {"TypeScript": "oklch(0.62 0.13 252)", "Python": "oklch(0.70 0.13 78)", "Go": "oklch(0.68 0.11 218)", "Ruby": "oklch(0.60 0.15 22)", "Rust": "oklch(0.58 0.13 40)", "JavaScript": "oklch(0.72 0.14 95)", "Java": "oklch(0.64 0.12 35)", "C++": "oklch(0.60 0.14 305)", "Shell": "oklch(0.66 0.10 150)", "C#": "oklch(0.66 0.13 28)", "HTML": "oklch(0.62 0.14 32)", "Unknown": "oklch(0.665 0.010 68)"};
 const $ = (s,r=document)=>r.querySelector(s);
 const fmt = n => n.toLocaleString('en-US');
 const esc = s => (s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DATA = [{"repo": "openai/plugins", "desc": "OpenAI Plugins", "lang": "JavaScript", "stars": 10669, "weekly": 1238, "zh": "OpenAI 插件项目。"}, {"repo": "mattpocock/skills", "desc": "Skills for Real Engineers. Straight from my .agents directory.", "lang": "Shell", "stars": 350222, "weekly": 1341, "zh": "给真正工程师用的技能集，直接取自作者的 .agents 目录。"}, {"repo": "shanraisshan/claude-code-best-practice", "desc": "from vibe coding to agentic engineering - practice makes claude perfect", "lang": "HTML", "stars": 71889, "weekly": 1270, "zh": "从氛围编码走向 agent 工程——熟能生巧，练到 Claude 出神入化。"}, {"repo": "google-gemini/gemini-skills", "desc": "Skills for the Gemini API, SDK and model/agent interactions", "lang": "Python", "stars": 5609, "weekly": 242, "zh": "面向 Gemini API、SDK 以及模型 / agent 交互的技能集。"}, {"repo": "danieldaeschle/rusty-teams", "desc": "A fast, native Microsoft Teams chat client.", "lang": "Rust", "stars": 2873, "weekly": 669, "zh": "一个快速、原生的 Microsoft Teams 聊天客户端。"}, {"repo": "gofiber/fiber", "desc": "⚡️ Express inspired web framework written in Go", "lang": "Go", "stars": 40834, "weekly": 388, "zh": "受 Express 启发、用 Go 编写的 Web 框架。"}, {"repo": "commaai/openpilot", "desc": "openpilot is an operating system for robotics. Currently, it upgrades the driver assistance system on 300+ supported cars.", "lang": "Python", "stars": 64910, "weekly": 359, "zh": "openpilot 是机器人操作系统，目前已为 300 多款支持的车型升级驾驶辅助系统。"}, {"repo": "aquasecurity/trivy", "desc": "Find vulnerabilities, misconfigurations, secrets, SBOM in containers, Kubernetes, code repositories, clouds and more", "lang": "Go", "stars": 40654, "weekly": 366, "zh": "在容器、Kubernetes、代码仓库、云等环境中发现漏洞、错误配置、密钥与软件物料清单（SBOM）。"}, {"repo": "Zaneris/passenger", "desc": "An open-source IDE for C# and .NET, built with Avalonia, for Windows, macOS and Linux: a Roslyn-powered editor, its own debugger with Hot Reload, a CPU and memory profiler, XAML tooling for Avalonia and WPF, and an MCP server for coding agents.", "lang": "C#", "stars": 2037, "weekly": 388, "zh": "用 Avalonia 构建的 C# / .NET 开源 IDE，支持 Windows、macOS 与 Linux：Roslyn 驱动的编辑器、自带热重载调试器、CPU 与内存分析器、Avalonia 和 WPF 的 XAML 工具，以及面向编码 agent 的 MCP server。"}, {"repo": "BitterSecurity/Decepticon", "desc": "Autonomous Hacking Agent for Red Team", "lang": "Python", "stars": 18543, "weekly": 1432, "zh": "面向红队的自主黑客 agent。"}, {"repo": "obra/superpowers", "desc": "An agentic skills framework & software development methodology that works.", "lang": "Shell", "stars": 339438, "weekly": 576, "zh": "一套切实可用的 agent 技能框架与软件开发方法论。"}];
+const DATASETS = {"daily": {"data": [{"repo": "openai/plugins", "desc": "OpenAI Plugins", "lang": "JavaScript", "stars": 10669, "weekly": 1238, "zh": "OpenAI 插件项目。"}, {"repo": "mattpocock/skills", "desc": "Skills for Real Engineers. Straight from my .agents directory.", "lang": "Shell", "stars": 350222, "weekly": 1341, "zh": "给真正工程师用的技能集，直接取自作者的 .agents 目录。"}, {"repo": "shanraisshan/claude-code-best-practice", "desc": "from vibe coding to agentic engineering - practice makes claude perfect", "lang": "HTML", "stars": 71889, "weekly": 1270, "zh": "从氛围编码走向 agent 工程——熟能生巧，练到 Claude 出神入化。"}, {"repo": "google-gemini/gemini-skills", "desc": "Skills for the Gemini API, SDK and model/agent interactions", "lang": "Python", "stars": 5609, "weekly": 242, "zh": "面向 Gemini API、SDK 以及模型 / agent 交互的技能集。"}, {"repo": "danieldaeschle/rusty-teams", "desc": "A fast, native Microsoft Teams chat client.", "lang": "Rust", "stars": 2873, "weekly": 669, "zh": "一个快速、原生的 Microsoft Teams 聊天客户端。"}, {"repo": "gofiber/fiber", "desc": "⚡️ Express inspired web framework written in Go", "lang": "Go", "stars": 40834, "weekly": 388, "zh": "受 Express 启发、用 Go 编写的 Web 框架。"}, {"repo": "commaai/openpilot", "desc": "openpilot is an operating system for robotics. Currently, it upgrades the driver assistance system on 300+ supported cars.", "lang": "Python", "stars": 64910, "weekly": 359, "zh": "openpilot 是机器人操作系统，目前已为 300 多款支持的车型升级驾驶辅助系统。"}, {"repo": "aquasecurity/trivy", "desc": "Find vulnerabilities, misconfigurations, secrets, SBOM in containers, Kubernetes, code repositories, clouds and more", "lang": "Go", "stars": 40654, "weekly": 366, "zh": "在容器、Kubernetes、代码仓库、云等环境中发现漏洞、错误配置、密钥与软件物料清单（SBOM）。"}, {"repo": "Zaneris/passenger", "desc": "An open-source IDE for C# and .NET, built with Avalonia, for Windows, macOS and Linux: a Roslyn-powered editor, its own debugger with Hot Reload, a CPU and memory profiler, XAML tooling for Avalonia and WPF, and an MCP server for coding agents.", "lang": "C#", "stars": 2037, "weekly": 388, "zh": "用 Avalonia 构建的 C# / .NET 开源 IDE，支持 Windows、macOS 与 Linux：Roslyn 驱动的编辑器、自带热重载调试器、CPU 与内存分析器、Avalonia 和 WPF 的 XAML 工具，以及面向编码 agent 的 MCP server。"}, {"repo": "BitterSecurity/Decepticon", "desc": "Autonomous Hacking Agent for Red Team", "lang": "Python", "stars": 18543, "weekly": 1432, "zh": "面向红队的自主黑客 agent。"}, {"repo": "obra/superpowers", "desc": "An agentic skills framework & software development methodology that works.", "lang": "Shell", "stars": 339438, "weekly": 576, "zh": "一套切实可用的 agent 技能框架与软件开发方法论。"}], "date": "2026-12-17", "label": "日榜", "stamp": "11 个项目 · 7 种语言 · 涨星合计 8,269", "cap": "STARS TODAY", "hint": "过去 24 小时新增"}, "weekly": {"data": [{"repo": "magnitudedev/magnitude", "desc": "Open source inference engine that spreads models across your GPU, RAM, and SSD so they run on everyday Macs and PCs. Works on Apple Silicon, NVIDIA, AMD, Intel, or just a CPU.", "lang": "Rust", "stars": 18655, "weekly": 8325, "zh": "开源推理引擎，把模型分布到 GPU、内存和 SSD 上运行，让日常 Mac 和 PC 也能跑起来。支持 Apple Silicon、NVIDIA、AMD、Intel，或仅用 CPU。"}, {"repo": "RinDig/icm-architect", "desc": "Agent skill: design any process, idea, or problem into an ICM workspace (folder structure as agent architecture), or restructure an existing folder into one", "lang": "Python", "stars": 11793, "weekly": 6557, "zh": "一个 agent 技能：把任意流程、想法或问题设计成 ICM 工作区（用文件夹结构作为 agent 架构），或把已有目录重构为这种形态。"}, {"repo": "langbot-app/LangBot", "desc": "AI agents that work in your chats - 让 AI 在对话里干活 / Workflow、Agent、知识库编排、插件系统 / Bots for Discord / Slack / LINE / Telegram / WeChat(企业微信, 企微智能机器人, 公众号) / 飞书 / 钉钉 / QQ / WhatsApp / Matrix e.g. Integrated with ChatGPT(GPT), DeepSeek, Dify, n8n, Langflow, Coze, Claude, Gemini, GLM, Ollama, SiliconFlow, Kimi, openclaw / hermes agent, Multica", "lang": "Python", "stars": 24271, "weekly": 4248, "zh": "在聊天里干活的 AI agent——支持工作流、agent、知识库编排与插件系统，可接入 Discord、Slack、LINE、Telegram、微信（企业微信、企微机器人、公众号）、飞书、钉钉、QQ、WhatsApp、Matrix 等平台，并集成 ChatGPT、DeepSeek、Dify、n8n、Langflow、Coze、Claude、Gemini、GLM、Ollama、SiliconFlow、Kimi 等模型。"}, {"repo": "mksglu/context-mode", "desc": "Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OMP, OpenCode, Gemini CLI, Copilot CLI and 4 more agents. Zero telemetry.", "lang": "JavaScript", "stars": 38349, "weekly": 2655, "zh": "免费本地插件，把工具输出挡在编码 agent 的上下文窗口之外。提供沙箱与 SQLite FTS5 搜索，上下文占用减少 99%。兼容 Claude Code、Codex、Pi、OMP、OpenCode、Gemini CLI、Copilot CLI 等多个 agent，零遥测。"}, {"repo": "jesdga95/basalt", "desc": "Local inference engine optimized for NVIDIA Blackwell", "lang": "C++", "stars": 6578, "weekly": 3362, "zh": "为 NVIDIA Blackwell 架构优化的本地推理引擎。"}, {"repo": "BitterSecurity/Decepticon", "desc": "Autonomous Hacking Agent for Red Team", "lang": "Python", "stars": 11362, "weekly": 3784, "zh": "面向红队的自主黑客 agent。"}, {"repo": "thesysdev/openui", "desc": "The Open Standard for Generative UI", "lang": "TypeScript", "stars": 23267, "weekly": 5302, "zh": "生成式 UI 的开放标准。"}, {"repo": "Niko1221/Strata", "desc": "Big AI models on any consumer hardware: one-click install for Windows / Linux / Mac. Strata inference engine supports all Intel, AMD, Nvidia and Apple hardware.", "lang": "C++", "stars": 62016, "weekly": 9798, "zh": "在任意消费级硬件上运行大模型：Windows / Linux / Mac 一键安装，Strata 推理引擎支持 Intel、AMD、NVIDIA 和 Apple 全系硬件。"}, {"repo": "koala73/worldmonitor", "desc": "Open-source real-time global intelligence dashboard, REST API, and MCP server — live geopolitics, conflicts, shipping chokepoints, markets, and country risk.", "lang": "TypeScript", "stars": 93779, "weekly": 1817, "zh": "开源实时全球情报仪表盘，提供 REST API 与 MCP server——覆盖地缘政治、冲突、航运要道、市场行情与国家风险。"}, {"repo": "stablyai/orca", "desc": "Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime.", "lang": "TypeScript", "stars": 178625, "weekly": 19818, "zh": "Orca 让你用自有订阅（如 Claude Code、Grok、Agy、Codex）运行一队机器人，可在桌面端、移动端和远程运行时使用。"}, {"repo": "andrewyng/openworker", "desc": "", "lang": "Python", "stars": 23398, "weekly": 2656, "zh": "Anthropic 联合创始人 Andrew Ng 名下的 Python 项目，官方未提供项目说明。"}, {"repo": "PurpleDoubleD/locally-uncensored", "desc": "The all-in-one local AI studio for your desktop: chat, image and video generation and a coding agent in one free, open source app. Windows and Linux. No Docker, no terminal, no cloud required.", "lang": "TypeScript", "stars": 8308, "weekly": 3177, "zh": "面向桌面的本地一体化 AI 工作室：把聊天、图像与视频生成、编码 agent 装进同一个免费开源应用。支持 Windows 与 Linux，无需 Docker、无需终端、无需云端。"}, {"repo": "Infisical/infisical", "desc": "Infisical is the open-source platform for securing secrets, certificates, access, and AI Agents.", "lang": "TypeScript", "stars": 33958, "weekly": 2254, "zh": "Infisical 是用于保护密钥、证书、访问权限和 AI agent 的开源平台。"}, {"repo": "unslothai/unsloth", "desc": "Local UI to run and train LLMs and diffusion models. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, MiniMax-H3, Gemma 4, FLUX and more.", "lang": "Python", "stars": 83756, "weekly": 2659, "zh": "用于运行和训练大语言模型与扩散模型的本地界面。支持 GGUF、MLX、Qwen4、DeepSeek-V4.1、MiniMax-H3、Gemma 4、FLUX 等。"}, {"repo": "jackwener/OpenCLI", "desc": "Make Any Website your CLI & automate your logged-in Chrome for AI agents (Claude Code, Cursor, MCP). 170+ built-in site adapters + general browser primitives.", "lang": "JavaScript", "stars": 33272, "weekly": 1509, "zh": "把任意网站变成命令行，并为 AI agent（Claude Code、Cursor、MCP）自动化已登录的 Chrome。内置 170 多个站点适配器，另附通用浏览器原语。"}, {"repo": "VoltAgent/awesome-design-md", "desc": "A collection of DESIGN.md files analysis by popular brand design systems. Drop one into your project and let coding agents generate a matching UI.", "lang": "Unknown", "stars": 139886, "weekly": 5515, "zh": "汇总各大品牌设计体系的 DESIGN.md 文件分析，把它放进你的项目后，编码 agent 就能据此生成风格一致的界面。"}, {"repo": "hindsightai/hindsight", "desc": "Hindsight: Agent Memory That Learns", "lang": "Python", "stars": 72199, "weekly": 7402, "zh": "Hindsight：会学习的 agent 记忆系统。"}, {"repo": "jundot/omlx", "desc": "LLM inference server with continuous batching & SSD caching for Apple Silicon — managed from the macOS menu bar", "lang": "Python", "stars": 25618, "weekly": 1245, "zh": "面向 Apple Silicon 的大模型推理服务器，带连续批处理与 SSD 缓存，可直接在 macOS 菜单栏管理。"}, {"repo": "tt-a1i/archify", "desc": "Turn any idea, plan, or codebase into an interactive diagram or one-page answer: 10 diagram types, Architecture Diagnosis, Story video and PR walkthroughs. An Agent Skill for Claude Code, Codex, Cursor and more.", "lang": "JavaScript", "stars": 109248, "weekly": 5224, "zh": "把任意想法、计划或代码库变成交互式图表或一页纸答案：提供 10 种图表类型、架构诊断、故事视频与 PR 走查。是面向 Claude Code、Codex、Cursor 等的 agent 技能。"}], "date": "2026-12-13", "label": "周榜", "stamp": "19 个项目 · 6 种语言 · 涨星合计 97,307", "cap": "STARS THIS WEEK", "hint": "本周新增"}};
+const INITIAL_VIEW = "daily";
+let currentView = INITIAL_VIEW;
+let DATA = DATASETS[currentView] ? DATASETS[currentView].data : [];
 let activeLang = null;
 let sortMode = 'rank';
+
+function switchView(view, updateHash){
+  if(!DATASETS[view]) return;
+  currentView = view;
+  DATA = DATASETS[view].data;
+  activeLang = null;
+  sortMode = 'rank';
+  if(updateHash !== false && location.hash !== '#'+view){
+    history.replaceState(null, '', '#'+view);
+  }
+  const ds = DATASETS[view];
+  $('#view-label').textContent = ds.label;
+  $('#view-date').textContent = ds.date;
+  $('#view-stamp').textContent = ds.stamp;
+  $('#top-hint').textContent = ds.hint;
+  document.querySelectorAll('.view-tabs button').forEach(b =>
+    b.setAttribute('aria-selected', String(b.dataset.view === view)));
+  document.querySelectorAll('.sort button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.sort === 'rank')));
+  renderAll();
+}
+
+function renderAll(){
+  renderOverview();
+  renderList();
+}
 
 function renderOverview(){
   if(!DATA.length) return;
@@ -346,7 +316,7 @@ function renderList(){
       </div>
       <div class="metric">
         <div class="gain">+${fmt(d.weekly)}</div>
-        <div class="cap">STARS TODAY</div>
+        <div class="cap">${DATASETS[currentView] ? DATASETS[currentView].cap : 'STARS'}</div>
         <div class="track"><div class="bar" style="--to:${(d.weekly/max).toFixed(3)}"></div></div>
         <a class="jump" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="前往 ${esc(d.repo)}">前往 ${arrow}</a>
       </div>
@@ -355,15 +325,18 @@ function renderList(){
   $('#count').textContent = `${rows.length} / ${DATA.length} projects`;
 }
 
-if(DATA.length){
-  renderOverview();
-  document.querySelectorAll('.sort button').forEach(b=>b.addEventListener('click',()=>{
-    sortMode=b.dataset.sort;
-    document.querySelectorAll('.sort button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-    renderList();
-  }));
+document.querySelectorAll('.view-tabs button').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+document.querySelectorAll('.sort button').forEach(b => b.addEventListener('click', () => {
+  sortMode = b.dataset.sort;
+  document.querySelectorAll('.sort button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   renderList();
-}
+}));
+const hashView = location.hash.replace('#','');
+switchView(DATASETS[hashView] ? hashView : INITIAL_VIEW, false);
+window.addEventListener('hashchange', () => {
+  const v = location.hash.replace('#','');
+  if(DATASETS[v] && v !== currentView) switchView(v, false);
+});
 </script>
 </body>
 </html>
