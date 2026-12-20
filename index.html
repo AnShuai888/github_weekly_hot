@@ -237,7 +237,9 @@ function switchView(view, updateHash){
   activeLang = null;
   sortMode = 'rank';
   if(updateHash !== false && location.hash !== '#'+view){
-    history.replaceState(null, '', '#'+view);
+    // pushState keeps each view as its own history entry, so the daily and
+    // weekly views can be shared and reached with the browser back button.
+    history.pushState(null, '', '#'+view);
   }
   const ds = DATASETS[view];
   $('#view-label').textContent = ds.label;
